@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>मतदार व्यवस्थापन प्रणाली</title>
+
+<!-- Excel Import / Export साठी SheetJS -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,"Noto Sans Devanagari",sans-serif;
+  background:#f3f5fb;
+  color:#20243a;
+}
+header{
+  background:linear-gradient(120deg,#243b80,#4967c8);
+  color:#fff;
+  padding:22px 5%;
+}
+header h1{margin:0 0 6px;font-size:27px}
+header p{margin:0;opacity:.9}
+.container{max-width:1200px;margin:25px auto;padding:0 16px}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin-bottom:22px;
+}
+.card{
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 3px 14px #1b2b5010;
+  border-left:5px solid #4967c8;
+}
+.card small{color:#6c7285}
+.card h2{margin:10px 0 0;font-size:28px;color:#2c438f}
+.panel{
+  background:#fff;
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow:0 3px 14px #1b2b5010;
+}
+.panel h2{margin-top:0;font-size:20px}
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  margin-bottom:15px;
+}
+input,select,button{
+  font:inherit;
+  padding:10px 12px;
+  border:1px solid #d6dbea;
+  border-radius:7px;
+}
+input,select{background:#fff}
+button{
+  border:0;
+  cursor:pointer;
+  color:#fff;
+  background:#4967c8;
+}
+button:hover{opacity:.9}
+.btn-green{background:#198754}
+.btn-orange{background:#e08a16}
+.btn-red{background:#d64545}
+.btn-gray{background:#5d6474}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;
+}
+.form-grid input{width:100%}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:850px;
+}
+th,td{
+  padding:11px 10px;
+  border-bottom:1px solid #e7eaf2;
+  text-align:left;
+}
+th{background:#eef1fb;color:#263b7c}
+tr:hover td{background:#fafbff}
+.action-buttons{display:flex;gap:6px}
+.action-buttons button{padding:7px 10px;font-size:13px}
+#message{margin:12px 0;font-weight:bold}
+.note{font-size:13px;color:#687087;line-height:1.6}
+.hidden{display:none}
+@media(max-width:600px){
+  header h1{font-size:22px}
+  .panel{padding:14px}
+}
+@media print{
+  header,.no-print,.cards,.panel.form-panel,.panel.import-panel{display:none!important}
+  body{background:#fff}
+  .container{max-width:none;margin:0;padding:0}
+  .panel{box-shadow:none;padding:0}
+  table{min-width:0;font-size:11px}
+  th,td{padding:6px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>🗳️ मतदार व्यवस्थापन प्रणाली</h1>
+  <p>Voter Management Dashboard</p>
+</header>
+
+<div class="container">
+
+  <!-- Dashboard Cards -->
+  <div class="cards">
+    <div class="card">
+      <small>एकूण मतदार</small>
+      <h2 id="totalCount">0</h2>
+    </div>
+    <div class="card">
+      <small>मोबाईल नंबर उपलब्ध</small>
+      <h2 id="mobileCount">0</h2>
+    </div>
+    <div class="card">
+      <small>मोबाईल नंबर नसलेले</small>
+      <h2 id="missingMobileCount">0</h2>
+    </div>
+  </div>
+
+  <!-- Add/Edit Form -->
+  <section class="panel form-panel">
+    <h2 id="formTitle">➕ नवीन मतदार जोडा</h2>
+
+    <form id="voterForm">
+      <input type="hidden" id="editId">
+
+      <div class="form-grid">
+        <input id="voterNumber" placeholder="मतदार क्रमांक" required>
+        <input id="voterName" placeholder="मतदाराचे पूर्ण नाव" required>
+        <input id="wardNumber" placeholder="प्रभाग / वार्ड क्रमांक">
+        <input id="address" placeholder="पत्ता">
+        <input id="mobileNumber" placeholder="मोबाईल नंबर" inputmode="numeric">
+      </div>
+
+      <div class="toolbar" style="margin-top:14px">
+        <button type="submit" id="saveButton">मतदार जतन करा</button>
+        <button type="button" class="btn-gray" onclick="resetForm()">फॉर्म रीसेट</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Excel Import -->
+  <section class="panel import-panel">
+    <h2>📥 Excel फाइल Import करा</h2>
+
+    <div class="toolbar">
+      <input type="file" id="excelFiles" accept=".xlsx,.xls" multiple>
+      <button type="button" onclick="importExcel()">Excel Import करा</button>
+    </div>
+
+    <p class="note">
+      एकाच वेळी अनेक Excel फाइल निवडता येतील. पहिल्या worksheet मधील माहिती घेतली जाईल.
+      Excel मध्ये मतदार क्रमांक, नाव, वार्ड क्रमांक, पत्ता आणि मोबाईल नंबर असे कॉलम असावेत.
+      आधीपासून असलेला मतदार क्रमांक पुन्हा Import केला जाणार नाही.
+    </p>
+  </section>
+
+  <!-- Voter List -->
+  <section class="panel">
+    <h2>📋 मतदार यादी</h2>
+
+    <div class="toolbar no-print">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="क्रमांक, नाव, वार्ड, पत्ता किंवा मोबाईल शोधा..."
+        style="flex:1;min-width:220px"
+        oninput="renderVoters()"
+      >
+
+      <button onclick="exportExcel()">Excel Export</button>
+      <button class="btn-green" onclick="exportCSV()">CSV Export</button>
+      <button class="btn-orange" onclick="printPDF()">PDF / Print</button>
+      <button class="btn-red" onclick="clearAll()">सर्व माहिती हटवा</button>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="table-wrap">
+      <table id="voterTable">
+        <thead>
+          <tr>
+            <th>अ.क्र.</th>
+            <th>मतदार क्रमांक</th>
+            <th>मतदाराचे नाव</th>
+            <th>वार्ड क्रमांक</th>
+            <th>पत्ता</th>
+            <th>मोबाईल नंबर</th>
+            <th class="no-print">कृती</th>
+          </tr>
+        </thead>
+        <tbody id="voterTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const STORAGE_KEY = "voterManagementRecords_v1";
+let voters = [];
+let nextId = 1;
+
+// ---------- Local Storage ----------
+function loadData(){
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    voters = saved ? JSON.parse(saved) : [];
+    if(!Array.isArray(voters)) voters = [];
+
+    voters = voters.map((v, index) => ({
+      id: v.id || index + 1,
+      voterNumber: String(v.voterNumber ?? ""),
+      voterName: String(v.voterName ?? ""),
+      wardNumber: String(v.wardNumber ?? ""),
+      address: String(v.address ?? ""),
+      mobileNumber: String(v.mobileNumber ?? "")
+    }));
+
+    nextId = voters.reduce((max, v) => Math.max(max, Number(v.id) || 0), 0) + 1;
+  }catch(error){
+    voters = [];
+    nextId = 1;
+  }
+}
+
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(voters));
+}
+
+// ---------- Dashboard ----------
+function updateDashboard(){
+  const total = voters.length;
+  const withMobile = voters.filter(v => v.mobileNumber.trim() !== "").length;
+
+  document.getElementById("totalCount").textContent = total;
+  document.getElementById("mobileCount").textContent = withMobile;
+  document.getElementById("missingMobileCount").textContent = total - withMobile;
+}
+
+// ---------- Table ----------
+function renderVoters(){
+  const tbody = document.getElementById("voterTableBody");
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  const filtered = voters.filter(v => {
+    const allText = [
+      v.voterNumber,
+      v.voterName,
+      v.wardNumber,
+      v.address,
+      v.mobileNumber
+    ].join(" ").toLowerCase();
+
+    return allText.includes(query);
+  });
+
+  tbody.innerHTML = "";
+
+  if(filtered.length === 0){
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center">मतदार माहिती उपलब्ध नाही.</td></tr>`;
+  }else{
+    filtered.forEach((v, index) => {
+      const row = document.createElement("tr");
+
+      [
+        index + 1,
+        v.voterNumber,
+        v.voterName,
+        v.wardNumber,
+        v.address,
+        v.mobileNumber
+      ].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value || "-";
+        row.appendChild(td);
+      });
+
+      const actionTd = document.createElement("td");
+      actionTd.className = "no-print";
+
+      const actions = document.createElement("div");
+      actions.className = "action-buttons";
+
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "Edit";
+      editBtn.onclick = () => editVoter(v.id);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete";
+      deleteBtn.className = "btn-red";
+      deleteBtn.onclick = () => deleteVoter(v.id);
+
+      actions.append(editBtn, deleteBtn);
+      actionTd.appendChild(actions);
+      row.appendChild(actionTd);
+      tbody.appendChild(row);
+    });
+  }
+
+  updateDashboard();
+}
+
+// ---------- Add / Edit ----------
+document.getElementById("voterForm").addEventListener("submit", function(event){
+  event.preventDefault();
+
+  const editId = document.getElementById("editId").value;
+  const voterNumber = document.getElementById("voterNumber").value.trim();
+  const voterName = document.getElementById("voterName").value.trim();
+  const wardNumber = document.getElementById("wardNumber").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const mobileNumber = document.getElementById("mobileNumber").value.trim();
+
+  if(!voterNumber || !voterName){
+    showMessage("मतदार क्रमांक आणि नाव भरणे आवश्यक आहे.", true);
+    return;
+  }
+
+  const duplicate = voters.find(v =>
+    v.voterNumber.toLowerCase() === voterNumber.toLowerCase() &&
+    String(v.id) !== String(editId)
+  );
+
+  if(duplicate){
+    showMessage("हा मतदार क्रमांक आधीपासून उपलब्ध आहे.", true);
+    return;
+  }
+
+  const record = { voterNumber, voterName, wardNumber, address, mobileNumber };
+
+  if(editId){
+    const index = voters.findIndex(v => String(v.id) === String(editId));
+    if(index !== -1) voters[index] = { ...voters[index], ...record };
+    showMessage("मतदार माहिती अपडेट झाली.");
+  }else{
+    voters.push({ id: nextId++, ...record });
+    showMessage("नवीन मतदार यशस्वीरीत्या जोडला.");
+  }
+
+  saveData();
+  resetForm();
+  renderVoters();
+});
+
+function editVoter(id){
+  const voter = voters.find(v => String(v.id) === String(id));
+  if(!voter) return;
+
+  document.getElementById("editId").value = voter.id;
+  document.getElementById("voterNumber").value = voter.voterNumber;
+  document.getElementById("voterName").value = voter.voterName;
+  document.getElementById("wardNumber").value = voter.wardNumber;
+  document.getElementById("address").value = voter.address;
+  document.getElementById("mobileNumber").value = voter.mobileNumber;
+
+  document.getElementById("formTitle").textContent = "✏️ मतदार माहिती संपादित करा";
+  document.getElementById("saveButton").textContent = "बदल जतन करा";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function resetForm(){
+  document.getElementById("voterForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("formTitle").textContent = "➕ नवीन मतदार जोडा";
+  document.getElementById("saveButton").textContent = "मतदार जतन करा";
+}
+
+function deleteVoter(id){
+  if(!confirm("हा मतदार हटवायचा आहे का?")) return;
+
+  voters = voters.filter(v => String(v.id) !== String(id));
+  saveData();
+  renderVoters();
+  showMessage("मतदार हटवला.");
+}
+
+function clearAll(){
+  if(!confirm("सर्व मतदार माहिती कायमची हटवायची आहे का?")) return;
+
+  voters = [];
+  nextId = 1;
+  saveData();
+  renderVoters();
+  showMessage("सर्व माहिती हटवली.");
+}
+
+function showMessage(text, isError=false){
+  const message = document.getElementById("message");
+  message.textContent = text;
+  message.style.color = isError ? "#c62828" : "#198754";
+}
+
+// ---------- Excel Import ----------
+function normalizeHeader(value){
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "")
+    .replace(/[._\-]/g, "");
+}
+
+function getField(row, aliases){
+  const keys = Object.keys(row);
+  const match = keys.find(key =>
+    aliases.includes(normalizeHeader(key))
+  );
+  return match === undefined ? "" : String(row[match] ?? "").trim();
+}
+
+function importExcel(){
+  const fileInput = document.getElementById("excelFiles");
+  const files = Array.from(fileInput.files || []);
+
+  if(files.length === 0){
+    showMessage("कृपया Excel फाइल निवडा.", true);
+    return;
+  }
+
+  if(typeof XLSX === "undefined"){
+    showMessage("Excel लायब्ररी लोड झाली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.", true);
+    return;
+  }
+
+  let imported = 0;
+  let skipped = 0;
+  let filesProcessed = 0;
+
+  files.forEach(file => {
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+      try{
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, {type:"array"});
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(worksheet, {defval:""});
+
+        rows.forEach(row => {
+          const voterNumber = getField(row, [
+            "मतदारक्रमांक","अनुक्रमांक","क्रमांक","voternumber",
+            "serialnumber","serialno","srno","epicno","id"
+          ]);
+
+          const voterName = getField(row, [
+            "मतदाराचेनाव","मतदारनाव","नाव","पूर्णनाव",
+            "votername","name","fullname"
+          ]);
+
+          const wardNumber = getField(row, [
+            "वार्डक्रमांक","प्रभागक्रमांक","वार्ड","प्रभाग",
+            "wardnumber","ward","prabhag"
+          ]);
+
+          const address = getField(row, [
+            "पत्ता","address","पूर्णपत्ता"
+          ]);
+
+          const mobileNumber = getField(row, [
+            "मोबाईलनंबर","मोबाइलनंबर","मोबाईल","मोबाइल",
+            "mobile","mobilenumber","mobile no","phone","phonenumber"
+          ]);
+
+          if(!voterNumber || !voterName){
+            skipped++;
+            return;
+          }
+
+          const exists = voters.some(v =>
+            v.voterNumber.trim().toLowerCase() === voterNumber.trim().toLowerCase()
+          );
+
+          if(exists){
+            skipped++;
+            return;
+          }
+
+          voters.push({
+            id: nextId++,
+            voterNumber,
+            voterName,
+            wardNumber,
+            address,
+            mobileNumber
+          });
+
+          imported++;
+        });
+      }catch(error){
+        console.error(error);
+        skipped++;
+      }
+
+      filesProcessed++;
+
+      if(filesProcessed === files.length){
+        saveData();
+        renderVoters();
+        fileInput.value = "";
+        showMessage(`${imported} मतदार Import झाले. ${skipped} नोंदी वगळल्या.`);
+      }
+    };
+
+    reader.onerror = function(){
+      filesProcessed++;
+      skipped++;
+
+      if(filesProcessed === files.length){
+        saveData();
+        renderVoters();
+        fileInput.value = "";
+        showMessage(`${imported} मतदार Import झाले. काही फाइल वाचता आल्या नाहीत.`, true);
+      }
+    };
+
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+// ---------- Excel Export ----------
+function exportExcel(){
+  if(voters.length === 0){
+    showMessage("Export करण्यासाठी मतदार माहिती नाही.", true);
+    return;
+  }
+
+  if(typeof XLSX === "undefined"){
+    showMessage("Excel लायब्ररी लोड झाली नाही.", true);
+    return;
+  }
+
+  const rows = voters.map((v, index) => ({
+    "अ.क्र.": index + 1,
+    "मतदार क्रमांक": v.voterNumber,
+    "मतदाराचे नाव": v.voterName,
+    "वार्ड क्रमांक": v.wardNumber,
+    "पत्ता": v.address,
+    "मोबाईल नंबर": v.mobileNumber
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "मतदार यादी");
+  XLSX.writeFile(workbook, "मतदार_यादी.xlsx");
+}
+
+// ---------- CSV Export ----------
+function exportCSV(){
+  if(voters.length === 0){
+    showMessage("Export करण्यासाठी मतदार माहिती नाही.", true);
+    return;
+  }
+
+  const headers = ["अ.क्र.","मतदार क्रमांक","मतदाराचे नाव","वार्ड क्रमांक","पत्ता","मोबाईल नंबर"];
+  const rows = voters.map((v, index) => [
+    index + 1,
+    v.voterNumber,
+    v.voterName,
+    v.wardNumber,
+    v.address,
+    v.mobileNumber
+  ]);
+
+  const csv = [headers, ...rows]
+    .map(row => row.map(value =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`
+    ).join(","))
+    .join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "मतदार_यादी.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+// ---------- PDF / Print ----------
+function printPDF(){
+  if(voters.length === 0){
+    showMessage("PDF तयार करण्यासाठी मतदार माहिती नाही.", true);
+    return;
+  }
+
+  window.print();
+}
+
+// ---------- Start ----------
+loadData();
+renderVoters();
+</script>
+</body>
+</html>

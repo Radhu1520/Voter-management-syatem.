@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>डिजिटल ई-सेवा केंद्र | Demo Portal</title>
+<style>
+:root{--blue:#0756a5;--navy:#073568;--orange:#f28c18;--green:#198754;--ink:#18324b;--muted:#63758a;--bg:#f3f7fb;--line:#e3eaf2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink)}
+.top{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1120px;margin:auto;padding:0 18px}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#0872ca,#06427e);display:grid;place-items:center;color:white;font-size:30px;font-weight:800;box-shadow:0 5px 14px #0756a533}.brand h1{font-size:20px;line-height:1.2;margin:0;color:var(--navy)}.brand small{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.primary{background:var(--blue);color:#fff}.light{background:#eaf2fb;color:var(--blue)}.orange{background:var(--orange);color:#fff}
+nav{background:var(--navy);color:white}nav .wrap{display:flex;gap:8px;overflow:auto}nav button{background:transparent;color:white;border-radius:0;padding:13px 15px;white-space:nowrap}nav button.active,nav button:hover{background:#ffffff20}
+.hero{background:linear-gradient(115deg,#073568,#0872c7);color:#fff;padding:38px 0 34px;position:relative;overflow:hidden}.hero:after{content:"e";position:absolute;right:7%;top:-48px;font-size:250px;font-weight:900;color:#ffffff12}.hero h2{font-size:clamp(25px,4vw,39px);margin:0 0 10px;max-width:690px}.hero p{color:#e3efff;max-width:650px;line-height:1.7;margin:0 0 20px}.hero .pill{display:inline-block;background:#ffffff1c;border:1px solid #ffffff45;border-radius:30px;padding:7px 12px;font-size:13px;margin-bottom:14px}
+.search{display:flex;gap:8px;max-width:650px}.search input{flex:1;min-width:0;padding:14px;border-radius:10px;border:0;font:inherit}
+main{padding:26px 0 48px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:8px 0 16px}.sectionhead h2{margin:0;font-size:22px;color:var(--navy)}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 28px}.stat,.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 4px 14px #18324b08}.stat strong{font-size:24px;color:var(--blue);display:block}.stat span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card h3{margin:7px 0;font-size:17px;color:var(--navy)}.card p{font-size:13px;color:var(--muted);line-height:1.6}.ico{width:42px;height:42px;border-radius:12px;background:#eaf3ff;display:grid;place-items:center;font-size:22px}.tag{font-size:11px;color:#14643e;background:#e8f7ee;padding:5px 8px;border-radius:20px;display:inline-block}
+.row{display:grid;grid-template-columns:1.3fr .7fr;gap:16px;margin-top:26px}.scheme{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:13px 0}.scheme:first-of-type{border-top:0}.scheme b{display:block}.scheme small{color:var(--muted)}
+form{display:grid;gap:12px}label{font-size:13px;font-weight:700;color:#38516a}input,select,textarea{width:100%;padding:11px;border:1px solid #d6e0eb;border-radius:9px;font:inherit;background:#fff}textarea{min-height:75px}.field{display:grid;gap:5px}.notice{background:#fff8e9;border:1px solid #f4dfb2;color:#76500b;border-radius:12px;padding:12px;font-size:12px;line-height:1.6;margin-top:14px}
+footer{background:#082d55;color:#d9e8f8;padding:25px 0;font-size:13px}footer b{color:white}.hidden{display:none!important}.success{background:#e8f7ee;color:#17623b;padding:12px;border-radius:10px;margin-top:10px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.brand h1{font-size:17px}.actions .light{display:none}}
+@media(max-width:480px){.grid,.stats{grid-template-columns:1fr}.brandbar{align-items:flex-start}.hero{padding:30px 0}.search{flex-direction:column}.search button{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap brandbar">
+ <div class="brand"><div class="logo">e</div><div><h1>डिजिटल ई-सेवा केंद्र</h1><small>माहिती • मार्गदर्शन • डिजिटल सुविधा</small></div></div>
+ <div class="actions"><button class="light" onclick="show('schemes')">योजना शोधा</button><button class="primary" onclick="show('register')">केंद्र नोंदणी</button></div>
+</div></header>
+<nav><div class="wrap">
+<button class="active" data-page="home" onclick="show('home',this)">मुख्यपृष्ठ</button>
+<button data-page="schemes" onclick="show('schemes',this)">शासकीय योजना</button>
+<button data-page="services" onclick="show('services',this)">सेवा</button>
+<button data-page="register" onclick="show('register',this)">फ्रँचायझी नोंदणी</button>
+<button data-page="about" onclick="show('about',this)">आमच्याबद्दल</button>
+</div></nav>
+<section class="hero"><div class="wrap">
+ <span class="pill">खासगी डिजिटल सेवा नेटवर्क</span>
+ <h2>सरकारी योजनांची माहिती आणि अर्ज मार्गदर्शन — एकाच ठिकाणी</h2>
+ <p>योजना, पात्रता, आवश्यक कागदपत्रे आणि संबंधित अधिकृत अर्ज पोर्टलची माहिती शोधा. आपल्या गावात डिजिटल सेवा केंद्र सुरू करण्यासाठी फ्रँचायझी अर्ज करा.</p>
+ <div class="search"><input id="q" placeholder="उदा. शेतकरी योजना, विद्यार्थी, महिला..." oninput="filterSchemes()"><button class="orange" onclick="show('schemes')">योजना शोधा</button></div>
+</div></section>
+<main class="wrap">
+<section id="home">
+ <div class="stats"><div class="stat"><strong>१ गाव</strong><span>एक केंद्र – गावनिहाय मॉडेल (प्रस्तावित)</span></div><div class="stat"><strong>₹९९९</strong><span>एकदाची नोंदणी फी</span></div><div class="stat"><strong>₹१,४९९</strong><span>वार्षिक नूतनीकरण फी</span></div></div>
+ <div class="sectionhead"><div><h2>लोकप्रिय सेवा</h2><div class="muted">डेमोसाठी नमुना सेवा सूची</div></div></div>
+ <div class="grid">
+  <div class="card"><div class="ico">🌾</div><h3>शेतकरी योजना</h3><p>शेतीविषयक योजना, पात्रता व आवश्यक कागदपत्रांची माहिती.</p><button class="light" onclick="show('schemes')">माहिती पहा</button></div>
+  <div class="card"><div class="ico">🎓</div><h3>विद्यार्थी योजना</h3><p>शिष्यवृत्ती व शैक्षणिक सहाय्य योजनांची माहिती.</p><button class="light" onclick="show('schemes')">माहिती पहा</button></div>
+  <div class="card"><div class="ico">👩</div><h3>महिला व कुटुंब</h3><p>महिला व कुटुंब कल्याण योजनांची माहिती.</p><button class="light" onclick="show('schemes')">माहिती पहा</button></div>
+ </div>
+ <div class="row"><div class="panel"><div class="sectionhead"><h2>नवीन योजना माहिती</h2><span class="muted">नमुना नोंदी</span></div>
+  <div class="scheme"><div><b>पीएम किसान सन्मान निधी</b><small>शेतकरी • पात्रता व कागदपत्रे तपासा</small></div><span class="tag">नमुना</span></div>
+  <div class="scheme"><div><b>शिष्यवृत्ती योजना</b><small>विद्यार्थी • संबंधित विभागाची सूचना तपासा</small></div><span class="tag">नमुना</span></div>
+  <div class="scheme"><div><b>सौर कृषी पंप योजना</b><small>शेतकरी • अर्ज कालावधी अधिकृत संकेतस्थळावर तपासा</small></div><span class="tag">नमुना</span></div>
+ </div><div class="panel"><h2 style="margin-top:0;color:var(--navy)">फ्रँचायझी सुरू करा</h2><p class="muted">आपल्या गावात डिजिटल ई-सेवा केंद्र सुरू करण्यासाठी प्राथमिक नोंदणी करा.</p><p><b>नोंदणी फी:</b> ₹९९९</p><p><b>वार्षिक फी:</b> ₹१,४९९</p><button class="primary" onclick="show('register')">अर्ज करा</button></div></div>
+</section>
+<section id="schemes" class="hidden">
+ <div class="sectionhead"><div><h2>शासकीय योजना माहिती</h2><div class="muted">ही डेमो यादी आहे. अर्ज करण्यापूर्वी अधिकृत पोर्टलवरील माहिती तपासा.</div></div></div>
+ <div class="grid" id="schemeGrid">
+  <div class="card" data-search="पीएम किसान शेतकरी शेती"><span class="tag">नमुना माहिती</span><h3>पीएम किसान सन्मान निधी</h3><p>पात्रता, आवश्यक कागदपत्रे आणि अर्जाची स्थिती अधिकृत पोर्टलवर तपासा.</p><a class="btn light" href="https://pmkisan.gov.in/" target="_blank" rel="noopener">अधिकृत वेबसाइट</a></div>
+  <div class="card" data-search="शिष्यवृत्ती विद्यार्थी शिक्षण"><span class="tag">नमुना माहिती</span><h3>शिष्यवृत्ती योजना</h3><p>योजनेनुसार पात्रता व अर्ज कालावधी बदलतो. संबंधित विभागाची सूचना तपासा.</p><a class="btn light" href="https://mahadbt.maharashtra.gov.in/" target="_blank" rel="noopener">MahaDBT वेबसाइट</a></div>
+  <div class="card" data-search="सौर कृषी पंप शेतकरी ऊर्जा"><span class="tag">नमुना माहिती</span><h3>सौर कृषी पंप</h3><p>अर्जाची उपलब्धता आणि अटी अधिकृत पोर्टलवर तपासा.</p><a class="btn light" href="https://www.mahadiscom.in/" target="_blank" rel="noopener">महावितरण वेबसाइट</a></div>
+ </div>
+</section>
+<section id="services" class="hidden">
+ <div class="sectionhead"><h2>आमच्या डिजिटल सुविधा</h2></div>
+ <div class="grid">
+  <div class="card"><div class="ico">📋</div><h3>योजना मार्गदर्शन</h3><p>योजना माहिती, पात्रता व कागदपत्रांची यादी.</p></div>
+  <div class="card"><div class="ico">🔗</div><h3>अधिकृत अर्ज लिंक</h3><p>संबंधित शासकीय विभागाच्या अधिकृत वेबसाइटकडे मार्गदर्शन.</p></div>
+  <div class="card"><div class="ico">🗂️</div><h3>ग्राहक नोंदणी</h3><p>केंद्र चालकांसाठी ग्राहक व अर्ज नोंदींची सुविधा (पूर्ण आवृत्तीत).</p></div>
+  <div class="card"><div class="ico">🖨️</div><h3>प्रिंट व ऑनलाइन सेवा</h3><p>स्थानिक केंद्रामार्फत उपलब्ध सेवा व कागदपत्र सहाय्य.</p></div>
+  <div class="card"><div class="ico">📢</div><h3>योजना अपडेट्स</h3><p>नवीन सूचना व बदल केंद्र चालकांपर्यंत पोहोचवणे.</p></div>
+  <div class="card"><div class="ico">🎧</div><h3>सहाय्य</h3><p>केंद्र चालकांसाठी तांत्रिक व वापर सहाय्य.</p></div>
+ </div>
+</section>
+<section id="register" class="hidden">
+ <div class="row">
+  <div class="panel"><h2 style="margin-top:0;color:var(--navy)">फ्रँचायझी नोंदणी अर्ज</h2><p class="muted">खालील माहिती भरून डेमो अर्ज सबमिट करा.</p>
+   <form id="frForm">
+    <div class="field"><label>पूर्ण नाव *</label><input required name="name" placeholder="आपले पूर्ण नाव"></div>
+    <div class="field"><label>मोबाईल क्रमांक *</label><input required name="phone" pattern="[0-9]{10}" maxlength="10" placeholder="१० अंकी मोबाईल"></div>
+    <div class="field"><label>ई-मेल</label><input name="email" type="email" placeholder="ई-मेल (ऐच्छिक)"></div>
+    <div class="field"><label>जिल्हा *</label><input required name="district" placeholder="उदा. कोल्हापूर"></div>
+    <div class="field"><label>तालुका *</label><input required name="taluka" placeholder="तालुका"></div>
+    <div class="field"><label>गाव *</label><input required name="village" placeholder="गावाचे नाव"></div>
+    <div class="field"><label>केंद्राचा पत्ता</label><textarea name="address" placeholder="पूर्ण पत्ता"></textarea></div>
+    <button class="primary" type="submit">डेमो अर्ज सबमिट करा</button>
+   </form><div id="msg"></div>
+  </div>
+  <div class="panel"><h2 style="margin-top:0;color:var(--navy)">फ्रँचायझी शुल्क</h2><div class="scheme"><b>एकदाची नोंदणी</b><strong>₹९९९</strong></div><div class="scheme"><b>वार्षिक फी</b><strong>₹१,४९९</strong></div><div class="scheme"><b>पहिल्या वर्षाचे एकूण</b><strong>₹२,४९८</strong></div><div class="notice">ही डेमो वेबसाइट आहे. येथे कोणतेही प्रत्यक्ष पेमेंट होत नाही. अर्ज फक्त या ब्राउझरमध्ये नमुना म्हणून दाखवला जातो; तो सर्व्हरवर पाठवला जात नाही.</div></div>
+ </div>
+</section>
+<section id="about" class="hidden">
+ <div class="panel"><h2 style="color:var(--navy);margin-top:0">डिजिटल ई-सेवा केंद्राबद्दल</h2><p>Digital E-Seva Kendra हे S Raj Infotech अंतर्गत प्रस्तावित खासगी डिजिटल सेवा नेटवर्क आहे. नागरिकांना विविध योजनांची माहिती, पात्रता, आवश्यक कागदपत्रे आणि अधिकृत अर्ज पोर्टलपर्यंत पोहोचण्यासाठी मार्गदर्शन करणे हा उद्देश आहे.</p><div class="notice"><b>महत्त्वाची सूचना:</b> हे खासगी डिजिटल सेवा नेटवर्क आहे. हे केंद्र शासन किंवा महाराष्ट्र शासनाचे अधिकृत पोर्टल नाही. कोणत्याही सरकारी योजनेचा लाभ, मंजुरी किंवा शासकीय नियुक्तीची हमी दिली जात नाही. अधिकृत परवानगी आवश्यक असलेल्या सेवा संबंधित परवानगीशिवाय दिल्या जाणार नाहीत.</div></div>
+</section>
+</main>
+<footer><div class="wrap"><b>डिजिटल ई-सेवा केंद्र</b><br>खासगी डिजिटल सेवा नेटवर्क • S Raj Infotech<br><span>डेमो आवृत्ती – नमुना माहिती व नमुना अर्ज. प्रत्यक्ष व्यवसायासाठी कायदेशीर धोरणे, सुरक्षित सर्व्हर आणि अधिकृत बॅकएंड आवश्यक.</span></div></footer>
+<script>
+function show(id,btn){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));let b=btn||document.querySelector('nav button[data-page="'+id+'"]');if(b)b.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function filterSchemes(){let q=document.getElementById('q').value.trim().toLowerCase();document.querySelectorAll('#schemeGrid .card').forEach(c=>c.style.display=(c.innerText.toLowerCase().includes(q)||c.dataset.search.includes(q))?'':'none');}
+document.getElementById('frForm').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);let ref='DEMO-'+Math.floor(100000+Math.random()*900000);document.getElementById('msg').innerHTML='<div class="success"><b>डेमो अर्ज तयार झाला!</b><br>नमुना अर्ज क्रमांक: '+ref+'<br>नाव: '+String(f.get('name')).replace(/[<>&"]/g,'')+'<br><small>हा फक्त स्थानिक डेमो आहे. प्रत्यक्ष नोंदणी किंवा पेमेंट झालेले नाही.</small></div>';e.target.reset();});
+</script>
+</body></html>
